@@ -270,7 +270,13 @@ const reEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export async function searchText(list, term) {
   // Search for the text as it's written inside a JSON string.
   const t = reEscape(JSON.stringify(term).slice(1, -1));
-  const open = String.raw`("role":"user","content":"|"type":"(text|input_text|output_text)","text":"|"type":"(user|agent)_message","message":")`;
+  // A text block counts only as a direct child of a user or assistant message. Tool results
+  // nest their own text blocks (`"type":"tool_result","content":[{"type":"text",…`) inside a
+  // user message, so in a user message only text blocks count, from the first block on. An
+  // agent message can put thinking or tool calls before its text, so it skips ahead.
+  const userText = String.raw`"role":"user","content":\[(\{"type":"(text|input_text)","text":"${CH}*"\},)*\{"type":"(text|input_text)","text":"`;
+  const agentText = String.raw`"role":"assistant","content":\[.*?"type":"(text|output_text)","text":"`;
+  const open = String.raw`("role":"user","content":"|${userText}|${agentText}|"type":"(user|agent)_message","message":")`;
   const paths = list.map((s) => s.path);
   const hits = {};
   for (const part of chunks(paths, 400)) {
