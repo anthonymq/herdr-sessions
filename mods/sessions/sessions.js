@@ -442,7 +442,8 @@ async function omoHolders(h) {
 // omp writes `terminal-sessions/<tty>`: the folder, then the session file it has open.
 async function ompSession(h, pid) {
   const r = await exec("ps", ["-o", "tty=", "-p", String(pid)]).catch(() => null);
-  const tty = r?.stdout.trim();
+  // omp names the file after the tty device with `/` as `-`: Linux's `pts/3` is `pts-3`.
+  const tty = r?.stdout.trim().replace(/\//g, "-");
   if (!tty || tty.startsWith("?")) return null;
   const text = await readTextFile(`${h.omp}/terminal-sessions/${tty}`).catch(() => null);
   return text?.split("\n")[1]?.match(UUID)?.[0] ?? null;
@@ -482,18 +483,16 @@ export async function live() {
 // ---- Bringing one back ----------------------------------------------------------------------
 
 // fork: a new session that starts from this one's history; the original is left as it was.
-// null when the tool can't fork from its command line (omo, omp).
 export function command(s, fork = false) {
   switch (s.agent) {
     case "claude": return ["claude", "--resume", s.id, ...(fork ? ["--fork-session"] : [])];
     case "codex": return ["codex", fork ? "fork" : "resume", s.id];
-    case "omo": return fork ? null : ["omo", "--session", s.path];
-    case "omp": return fork ? null : ["omp", "--resume", s.path];
+    case "omo": return ["omo", fork ? "--fork" : "--session", s.path];
+    case "omp": return ["omp", fork ? "--fork" : "--resume", s.path];
     case "pi": return ["pi", fork ? "--fork" : "--session", s.path];
   }
   return null;
 }
-export const canFork = (s) => command(s, true) !== null;
 // The row's project: the folder's name, or ~ for the home folder.
 export const project = (s) => (!s.cwd ? "?" : tilde(s.cwd) === "~" ? "~" : basename(s.cwd));
 const NAMES = { claude: "Claude Code", codex: "Codex", omo: "OMO", omp: "OMP", pi: "pi" };

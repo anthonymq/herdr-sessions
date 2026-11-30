@@ -173,9 +173,6 @@ export default class Sessions extends View {
     const live = this.liveIds[s.id];
     // A fork starts a new session, so a running original doesn't stop it.
     if (live && how !== "fork") { this.close(); return run("agent.focus", { terminal: live.terminal }); }
-    if (how === "fork" && !data.canFork(s)) {
-      return notify({ title: `${data.agentName(s)} can't fork from the command line`, body: "Resume it and fork from inside the session instead.", level: "warning", timeout: 3000 });
-    }
     cx.spawn(async () => {
       // Worktrees and scratch folders come and go; the agent can't resume outside its folder.
       if (!(await data.folderExists(s.cwd))) {
@@ -285,7 +282,7 @@ export default class Sessions extends View {
           .child(div().truncate().text_size(12).text_color(t.foreground).child(`Running in ${live.where} · ${live.status}`)))))
       .child(h_flex().gap(6).flex_none().items_center()
         .child(this.button("act-resume", live ? "Show" : "Resume", t, (cx) => this.submit("tab", cx)))
-        .child(this.button("act-fork", "Fork", t, (cx) => this.submit("fork", cx), !data.canFork(s)))
+        .child(this.button("act-fork", "Fork", t, (cx) => this.submit("fork", cx)))
         .child(this.button("act-send", this.target ? `Send to ${this.target.name}` : "Send", t, (cx) => this.sendLast(cx), !this.target || !items.length))
         .child(this.button("act-copy", "Copy id", t, (cx) => this.submit("copy", cx))))
       .child(div().h(1).flex_none().bg(t.border))
