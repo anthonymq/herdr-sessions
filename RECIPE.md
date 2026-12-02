@@ -101,7 +101,6 @@ A popup that finds any past Claude Code, Codex, omp, omo or pi session, across e
 - Claude Code's `--fork-session` writes the fork's transcript only once you type in it, so an untouched fork leaves no new session in the list.
 - `terminal.open` with `place: "tab"` runs the command through your interactive shell, so a shell function named `claude` applies. A split (`place: "right"`) runs the program directly.
 - Claude Code keeps the same session id when resumed, so the resumed copy is found live through its pid file. A Codex session started fresh (not with `codex resume <id>`) can't be matched to its terminal, because Codex writes no pid file and doesn't hold its transcript open; it shows as not live. The same goes for a pi session started without `--session`.
-- In omp, omo and pi transcripts, tool results are `text` blocks like messages, so transcript search can match tool output there.
 - Live detection is for this machine only; agents on other machines are skipped.
 - Claude Code asks whether to trust a folder the first time it starts there, and a resumed session in a temp folder will ask.
 - `ctrl-b h` is a suggestion. `ctrl-j`/`ctrl-k` only apply while the popup has the keyboard.
